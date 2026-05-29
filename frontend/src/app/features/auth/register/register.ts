@@ -38,7 +38,7 @@ export class Register {
       password: ['', [
         Validators.required,
         Validators.minLength(6),
-        Validators.pattern(/^(?=.*[a-z])(?=.*[^A-Za-z0-9]).+$/)
+        Validators.pattern(/^(?=.*[A-Z])(?=.*[^A-Za-z0-9]).+$/)
       ]],
       confirmPassword: ['', Validators.required]
     }, { validators: passwordsMatch });
