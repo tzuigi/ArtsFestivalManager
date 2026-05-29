@@ -1,0 +1,6 @@
+@ArtsFestivalManager_HostAddress = http://localhost:5258
+
+GET {{ArtsFestivalManager_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

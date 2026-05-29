@@ -1,0 +1,15 @@
+<app-header></app-header>
+<router-outlet />
+<button
+  type="button"
+  class="scroll-top"
+  [class.visible]="showScrollTop()"
+  [attr.aria-label]="language.t('ui.scrollTop')"
+  [attr.title]="language.t('ui.scrollTop')"
+  (click)="scrollToTop()">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 5l-7 7"></path>
+    <path d="M12 5l7 7"></path>
+    <path d="M12 5v14"></path>
+  </svg>
+</button>

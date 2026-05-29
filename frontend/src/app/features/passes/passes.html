@@ -1,0 +1,69 @@
+<section class="split">
+  <form [formGroup]="form" (ngSubmit)="purchase()" class="panel">
+    <h2>{{ language.t('passes.title') }}</h2>
+    <div class="access-lock" *ngIf="hasGeneralPass()">
+      <strong>{{ language.t('passes.lockedAction') }}</strong>
+      <p>{{ language.t('passes.generalLocked') }}</p>
+    </div>
+
+    <fieldset [disabled]="hasGeneralPass()">
+      <div class="date-field">
+        <span class="filter-label">{{ language.t('passes.category') }}</span>
+        <div class="select-wrap" [class.open]="isCategoryMenuOpen()">
+          <button type="button" class="select-button" (click)="toggleCategoryMenu($event)">
+            <span>{{ selectedCategoryLabel() }}</span>
+            <span class="select-caret" [class.expanded]="isCategoryMenuOpen()" aria-hidden="true">^</span>
+          </button>
+          <div class="select-menu" *ngIf="isCategoryMenuOpen()">
+            <button type="button" class="select-option" [class.active]="form.controls.category.value === 'General'" (click)="selectCategory($event, 'General')">{{ language.t('passes.categoryGeneral') }}</button>
+            <button type="button" class="select-option" [class.active]="form.controls.category.value === 'Day'" (click)="selectCategory($event, 'Day')">{{ language.t('passes.categoryDay') }}</button>
+          </div>
+        </div>
+        <span class="field-error" *ngIf="fieldError('category')">{{ fieldError('category') }}</span>
+      </div>
+
+      <div class="date-field" *ngIf="isDayCategory()">
+        <span class="filter-label">{{ language.t('passes.day') }}</span>
+        <div class="select-wrap" [class.open]="isDayMenuOpen()">
+          <button type="button" class="select-button" (click)="toggleDayMenu($event)">
+            <span>{{ selectedDayLabel() }}</span>
+            <span class="select-caret" [class.expanded]="isDayMenuOpen()" aria-hidden="true">^</span>
+          </button>
+          <div class="select-menu" *ngIf="isDayMenuOpen()">
+            <button type="button" class="select-option" *ngFor="let day of availablePassDays" [class.active]="form.controls.day.value === day" (click)="selectDay($event, day)">{{ passDayLabel(day) }}</button>
+          </div>
+        </div>
+        <span class="field-error" *ngIf="fieldError('day')">{{ fieldError('day') }}</span>
+      </div>
+
+      <p class="price">{{ language.t('passes.price') }}: <strong>{{ formatRon(passPrice()) }}</strong></p>
+
+      <label>{{ language.t('passes.cardNumber') }}
+        <input formControlName="cardNumber" autocomplete="cc-number" inputmode="numeric">
+        <span class="field-error" *ngIf="fieldError('cardNumber')">{{ fieldError('cardNumber') }}</span>
+      </label>
+      <label>{{ language.t('passes.cardExpiration') }}
+        <input formControlName="cardExpiration" autocomplete="cc-exp" inputmode="numeric" placeholder="MM/YY">
+        <span class="field-error" *ngIf="fieldError('cardExpiration')">{{ fieldError('cardExpiration') }}</span>
+      </label>
+      <label>{{ language.t('passes.securityCode') }}
+        <input formControlName="cvv" autocomplete="cc-csc" inputmode="numeric">
+        <span class="field-error" *ngIf="fieldError('cvv')">{{ fieldError('cvv') }}</span>
+      </label>
+    </fieldset>
+    <button type="submit" [disabled]="form.invalid || hasGeneralPass()">{{ hasGeneralPass() ? language.t('passes.lockedAction') : language.t('passes.purchase') }}</button>
+    <a class="return-link" *ngIf="returnTo()" [routerLink]="returnRoute()" [queryParams]="language.queryParams()">{{ language.t('passes.backToEvent') }}</a>
+    <p class="message" *ngIf="message()">{{ message() }}</p>
+    <p class="error" *ngIf="error()">{{ error() }}</p>
+  </form>
+
+  <section class="panel">
+    <h2>{{ language.t('passes.mine') }}</h2>
+    <article class="row" *ngFor="let pass of passes()">
+      <strong>{{ passCategoryLabel(pass.category) }}</strong>
+      <span>{{ formatPassDate(pass.validFrom) }} - {{ formatPassDate(pass.validUntil) }}</span>
+      <span>{{ formatRon(pass.price) }}</span>
+      <span>{{ passStatusLabel(pass.status) }}</span>
+    </article>
+  </section>
+</section>

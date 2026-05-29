@@ -1,0 +1,29 @@
+<main class="page">
+  <section class="summary">
+    <h1>{{ language.t('access.title') }}</h1>
+    <p class="error" *ngIf="error()">{{ error() }}</p>
+    <div class="summary-grid">
+      <article class="summary-card">
+        <span class="label">{{ language.t('access.generalPass') }}</span>
+        <strong>{{ activeGeneralPass() ? language.t('access.active') : language.t('access.inactive') }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="label">{{ language.t('access.dayPasses') }}</span>
+        <strong>{{ activeDayPassCount() }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="label">{{ language.t('access.upcoming') }}</span>
+        <strong>{{ upcomingReservationCount() }}</strong>
+      </article>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <a routerLink="passes" [queryParams]="language.queryParams()" routerLinkActive="active">{{ language.t('access.passesTab') }}</a>
+    <a routerLink="reservations" [queryParams]="language.queryParams()" routerLinkActive="active">{{ language.t('access.reservationsTab') }}</a>
+  </nav>
+
+  <section class="content">
+    <router-outlet></router-outlet>
+  </section>
+</main>

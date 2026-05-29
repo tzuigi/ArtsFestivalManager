@@ -1,0 +1,117 @@
+<main class="page">
+  <section class="festival-hero">
+    <div>
+      <p class="eyebrow">{{ festivalEyebrow() }}</p>
+      <h1>{{ language.t('events.title') }}</h1>
+      <p class="intro">{{ language.t('events.intro') }}</p>
+    </div>
+    <div class="hero-stats">
+      <div><strong>{{ events().length }}</strong><span>{{ language.t('events.published') }}</span></div>
+      <div><strong>{{ sections().length }}</strong><span>{{ language.t('events.sections') }}</span></div>
+      <div><strong>{{ categories().length }}</strong><span>{{ language.t('events.categories') }}</span></div>
+    </div>
+  </section>
+
+  <section class="toolbar">
+    <div [formGroup]="filterForm" class="filters">
+      <div class="search-field">
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.65" y1="16.65" x2="21" y2="21"></line>
+          </svg>
+        </span>
+        <input type="text" formControlName="q" [placeholder]="language.t('events.search')">
+      </div>
+      <div class="filter-field">
+        <label class="filter-label">{{ language.t('events.filterSections') }}</label>
+        <div class="select-wrap" [class.open]="isFilterMenuOpen('sectionId')">
+          <button type="button" class="select-button" (click)="toggleFilterMenu($event, 'sectionId')">
+            <span>{{ selectedSectionLabel() }}</span>
+            <span class="select-caret" [class.expanded]="isFilterMenuOpen('sectionId')" aria-hidden="true">^</span>
+          </button>
+          <div class="select-menu" *ngIf="isFilterMenuOpen('sectionId')">
+            <button type="button" class="select-option" [class.active]="!filterForm.value.sectionId" (click)="selectFilterOption($event, 'sectionId', '')">{{ language.t('events.allSections') }}</button>
+            <button type="button" class="select-option" *ngFor="let section of sections()" [class.active]="matchesLookupId(filterForm.value.sectionId, section.id)" (click)="selectFilterOption($event, 'sectionId', '' + section.id)">{{ language.lookupName(section) }}</button>
+          </div>
+        </div>
+      </div>
+      <div class="filter-field">
+        <label class="filter-label">{{ language.t('events.filterCategories') }}</label>
+        <div class="select-wrap" [class.open]="isFilterMenuOpen('categoryId')">
+          <button type="button" class="select-button" (click)="toggleFilterMenu($event, 'categoryId')">
+            <span>{{ selectedCategoryLabel() }}</span>
+            <span class="select-caret" [class.expanded]="isFilterMenuOpen('categoryId')" aria-hidden="true">^</span>
+          </button>
+          <div class="select-menu" *ngIf="isFilterMenuOpen('categoryId')">
+            <button type="button" class="select-option" [class.active]="!filterForm.value.categoryId" (click)="selectFilterOption($event, 'categoryId', '')">{{ language.t('events.allCategories') }}</button>
+            <button type="button" class="select-option" *ngFor="let category of categories()" [class.active]="matchesLookupId(filterForm.value.categoryId, category.id)" (click)="selectFilterOption($event, 'categoryId', '' + category.id)">{{ language.lookupName(category) }}</button>
+          </div>
+        </div>
+      </div>
+      <div class="filter-field">
+        <label class="filter-label">{{ language.t('events.filterDates') }}</label>
+        <div class="select-wrap" [class.open]="isFilterMenuOpen('date')">
+          <button type="button" class="select-button" (click)="toggleFilterMenu($event, 'date')">
+            <span>{{ selectedDateLabel() }}</span>
+            <span class="select-caret" [class.expanded]="isFilterMenuOpen('date')" aria-hidden="true">^</span>
+          </button>
+          <div class="select-menu" *ngIf="isFilterMenuOpen('date')">
+            <button type="button" class="select-option" [class.active]="!filterForm.value.date" (click)="selectFilterOption($event, 'date', '')">{{ language.t('events.allDates') }}</button>
+            <button type="button" class="select-option" *ngFor="let date of availableDates()" [class.active]="filterForm.value.date === date" (click)="selectFilterOption($event, 'date', date)">{{ formatDateOption(date) }}</button>
+          </div>
+        </div>
+      </div>
+      <div class="filter-field">
+        <label class="filter-label">{{ language.t('events.filterAgeRatings') }}</label>
+        <div class="select-wrap" [class.open]="isFilterMenuOpen('ageRating')">
+          <button type="button" class="select-button" (click)="toggleFilterMenu($event, 'ageRating')">
+            <span>{{ selectedAgeRatingLabel() }}</span>
+            <span class="select-caret" [class.expanded]="isFilterMenuOpen('ageRating')" aria-hidden="true">^</span>
+          </button>
+          <div class="select-menu" *ngIf="isFilterMenuOpen('ageRating')">
+            <button type="button" class="select-option" [class.active]="(filterForm.value.ageRating ?? 'all') === 'all'" (click)="selectFilterOption($event, 'ageRating', 'all')">{{ language.t('events.allAges') }}</button>
+            <button type="button" class="select-option" *ngFor="let rating of ageRatings()" [class.active]="filterForm.value.ageRating === rating" (click)="selectFilterOption($event, 'ageRating', rating)">{{ language.ageRating(rating) }}</button>
+          </div>
+        </div>
+      </div>
+      <div class="filter-field">
+        <label class="filter-label">{{ language.t('events.filterAdmission') }}</label>
+        <div class="select-wrap" [class.open]="isFilterMenuOpen('accessType')">
+          <button type="button" class="select-button" (click)="toggleFilterMenu($event, 'accessType')">
+            <span>{{ selectedAccessTypeLabel() }}</span>
+            <span class="select-caret" [class.expanded]="isFilterMenuOpen('accessType')" aria-hidden="true">^</span>
+          </button>
+          <div class="select-menu" *ngIf="isFilterMenuOpen('accessType')">
+            <button type="button" class="select-option" [class.active]="(filterForm.value.accessType ?? 'any') === 'any'" (click)="selectFilterOption($event, 'accessType', 'any')">{{ language.t('events.accessAny') }}</button>
+            <button type="button" class="select-option" [class.active]="filterForm.value.accessType === 'free'" (click)="selectFilterOption($event, 'accessType', 'free')">{{ language.t('events.accessFree') }}</button>
+            <button type="button" class="select-option" [class.active]="filterForm.value.accessType === 'pass'" (click)="selectFilterOption($event, 'accessType', 'pass')">{{ language.t('events.accessPassRequired') }}</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="secondary" [class.has-filters]="hasActiveFilters()" (click)="resetFilters()">{{ language.t('events.reset') }}</button>
+    </div>
+  </section>
+
+  <p class="state" *ngIf="loading()">{{ language.t('events.loading') }}</p>
+  <p class="state error" *ngIf="error()">{{ error() }}</p>
+
+  <section class="event-grid" *ngIf="!loading()">
+    <article class="event-card" *ngFor="let event of events()">
+      <div class="image-wrap">
+        <img [src]="event.imageUrl || 'https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=900&q=80'" [alt]="language.eventTitle(event.title)" (error)="useFallbackImage($event)">
+      </div>
+      <div class="event-body">
+        <div class="meta">
+          <span>{{ language.eventSectionName(event) }}</span>
+          <span>{{ language.eventCategoryName(event) }}</span>
+          <span>{{ language.ageRating(event.ageRating) }}</span>
+          <span>{{ event.requiresTicket ? language.t('events.passRequired') : language.t('events.freeAccess') }}</span>
+        </div>
+        <h2>{{ language.eventTitle(event.title) }}</h2>
+        <p class="schedule-copy">{{ firstScheduleLabel(event) }}</p>
+        <a class="details-link" [routerLink]="['/events', event.id]" [queryParams]="language.queryParams()">{{ language.t('events.details') }}</a>
+      </div>
+    </article>
+  </section>
+</main>

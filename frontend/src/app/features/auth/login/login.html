@@ -1,0 +1,17 @@
+<main class="auth-page">
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-panel">
+    <h1>{{ language.t('auth.loginTitle') }}</h1>
+    <p class="message" *ngIf="registered()">{{ language.t('auth.registered') }}</p>
+    <label>{{ language.t('auth.email') }}
+      <input type="email" formControlName="email">
+      <span class="field-error" *ngIf="fieldError('email')">{{ fieldError('email') }}</span>
+    </label>
+    <label>{{ language.t('auth.password') }}
+      <input type="password" formControlName="password">
+      <span class="field-error" *ngIf="fieldError('password')">{{ fieldError('password') }}</span>
+    </label>
+    <p class="error" *ngIf="error()">{{ error() }}</p>
+    <button type="submit" [disabled]="loading()">{{ language.t('auth.loginButton') }}</button>
+    <a routerLink="/register" [queryParams]="language.queryParams()">{{ language.t('auth.createAccount') }}</a>
+  </form>
+</main>

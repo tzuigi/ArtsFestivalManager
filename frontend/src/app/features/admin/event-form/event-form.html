@@ -1,0 +1,274 @@
+<main class="page">
+  <a class="back" routerLink="/admin" [queryParams]="language.queryParams()">{{ language.t('admin.backToDashboard') }}</a>
+
+  <form [formGroup]="form" (ngSubmit)="save()" class="panel">
+    <section class="form-hero">
+      <div>
+        <p class="eyebrow">{{ language.t('admin.eventEditor') }}</p>
+        <h1>{{ eventId ? language.t('admin.editEvent') : language.t('admin.newEventTitle') }}</h1>
+        <p>{{ language.t('admin.formIntro') }}</p>
+      </div>
+      <div class="hero-actions">
+        <button type="submit" [disabled]="form.invalid || loading()">
+          {{ language.t('admin.save') }}
+        </button>
+      </div>
+    </section>
+
+    <p class="state" *ngIf="loading()">{{ language.t('common.loading') }}</p>
+    <p class="error" *ngIf="error()">{{ error() }}</p>
+
+    <div class="layout" *ngIf="!loading()">
+      <section class="form-card">
+        <p class="section-kicker">{{ language.t('admin.coreInfo') }}</p>
+
+        <label>
+          <span>{{ language.t('admin.title') }}</span>
+          <input formControlName="title">
+          <small class="field-error" *ngIf="fieldError('title')">{{ fieldError('title') }}</small>
+        </label>
+
+        <label class="wide">
+          <span>{{ language.t('admin.description') }}</span>
+          <textarea formControlName="description"></textarea>
+          <small class="field-error" *ngIf="fieldError('description')">{{ fieldError('description') }}</small>
+        </label>
+
+        <div class="grid">
+          <label>
+            <span>{{ language.t('admin.durationMinutes') }}</span>
+            <input type="number" formControlName="durationMinutes">
+            <small class="field-error" *ngIf="fieldError('durationMinutes')">{{ fieldError('durationMinutes') }}</small>
+          </label>
+
+          <div class="filter-field">
+            <span class="filter-label">{{ language.t('admin.ageRating') }}</span>
+            <div class="select-wrap" [class.open]="openLookup() === 'ageRating'">
+              <button type="button" class="select-button" (click)="toggleAgeRating($event)">
+                <span>{{ selectedAgeRatingLabel() }}</span>
+                <span class="select-caret" [class.expanded]="openLookup() === 'ageRating'" aria-hidden="true">^</span>
+              </button>
+              <div class="select-menu" *ngIf="openLookup() === 'ageRating'">
+                <button
+                  type="button"
+                  class="select-option"
+                  *ngFor="let rating of ageRatingOptions"
+                  [class.active]="form.controls.ageRating.value === rating"
+                  (click)="selectAgeRating(rating, $event)">
+                  {{ language.ageRating(rating) }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <label>
+            <span>{{ language.t('admin.country') }}</span>
+            <input formControlName="country">
+          </label>
+
+          <label>
+            <span>{{ language.t('admin.language') }}</span>
+            <input formControlName="language">
+          </label>
+        </div>
+      </section>
+
+      <aside class="form-card">
+        <p class="section-kicker">{{ language.t('admin.classification') }}</p>
+
+        <div class="filter-field">
+          <span class="filter-label">{{ language.t('admin.edition') }}</span>
+          <div class="select-wrap" [class.open]="openLookup() === 'festivalEditionId'">
+            <button type="button" class="select-button" (click)="toggleLookup('festivalEditionId', $event)">
+              <span>{{ selectedLookupLabel('festivalEditionId', editions()) }}</span>
+              <span class="select-caret" [class.expanded]="openLookup() === 'festivalEditionId'" aria-hidden="true">^</span>
+            </button>
+            <div class="select-menu" *ngIf="openLookup() === 'festivalEditionId'">
+              <button
+                type="button"
+                class="select-option"
+                *ngFor="let edition of editions()"
+                [class.active]="isSelectedLookup('festivalEditionId', edition.id)"
+                (click)="selectLookup('festivalEditionId', edition.id, $event)">
+                {{ language.lookupName(edition) }}
+              </button>
+            </div>
+          </div>
+          <small class="field-error" *ngIf="fieldError('festivalEditionId')">{{ fieldError('festivalEditionId') }}</small>
+        </div>
+
+        <div class="filter-field">
+          <span class="filter-label">{{ language.t('admin.section') }}</span>
+          <div class="select-wrap" [class.open]="openLookup() === 'festivalSectionId'">
+            <button type="button" class="select-button" (click)="toggleLookup('festivalSectionId', $event)">
+              <span>{{ selectedLookupLabel('festivalSectionId', sections()) }}</span>
+              <span class="select-caret" [class.expanded]="openLookup() === 'festivalSectionId'" aria-hidden="true">^</span>
+            </button>
+            <div class="select-menu" *ngIf="openLookup() === 'festivalSectionId'">
+              <button
+                type="button"
+                class="select-option"
+                *ngFor="let section of sections()"
+                [class.active]="isSelectedLookup('festivalSectionId', section.id)"
+                (click)="selectLookup('festivalSectionId', section.id, $event)">
+                {{ language.lookupName(section) }}
+              </button>
+            </div>
+          </div>
+          <small class="field-error" *ngIf="fieldError('festivalSectionId')">{{ fieldError('festivalSectionId') }}</small>
+        </div>
+
+        <div class="filter-field">
+          <span class="filter-label">{{ language.t('admin.category') }}</span>
+          <div class="select-wrap" [class.open]="openLookup() === 'eventCategoryId'">
+            <button type="button" class="select-button" (click)="toggleLookup('eventCategoryId', $event)">
+              <span>{{ selectedLookupLabel('eventCategoryId', categories()) }}</span>
+              <span class="select-caret" [class.expanded]="openLookup() === 'eventCategoryId'" aria-hidden="true">^</span>
+            </button>
+            <div class="select-menu" *ngIf="openLookup() === 'eventCategoryId'">
+              <button
+                type="button"
+                class="select-option"
+                *ngFor="let category of categories()"
+                [class.active]="isSelectedLookup('eventCategoryId', category.id)"
+                (click)="selectLookup('eventCategoryId', category.id, $event)">
+                {{ language.lookupName(category) }}
+              </button>
+            </div>
+          </div>
+          <small class="field-error" *ngIf="fieldError('eventCategoryId')">{{ fieldError('eventCategoryId') }}</small>
+        </div>
+
+        <div class="toggles">
+          <label>
+            <input type="checkbox" formControlName="requiresTicket">
+            <span>{{ language.t('admin.requiresTicket') }}</span>
+          </label>
+        </div>
+      </aside>
+
+      <section class="form-card schedule-card">
+        <p class="section-kicker">{{ language.t('admin.slot') }}</p>
+
+        <div class="filter-field">
+          <span class="filter-label">{{ language.t('admin.stage') }}</span>
+          <div class="select-wrap" [class.open]="openLookup() === 'stageId'">
+            <button type="button" class="select-button" (click)="toggleLookup('stageId', $event)">
+              <span>{{ selectedLookupLabel('stageId', []) }}</span>
+              <span class="select-caret" [class.expanded]="openLookup() === 'stageId'" aria-hidden="true">^</span>
+            </button>
+            <div class="select-menu" *ngIf="openLookup() === 'stageId'">
+              <button
+                type="button"
+                class="select-option"
+                *ngFor="let stage of stages()"
+                [class.active]="isSelectedLookup('stageId', stage.id)"
+                (click)="selectLookup('stageId', stage.id, $event)">
+                {{ stageLabel(stage) }}
+              </button>
+            </div>
+          </div>
+          <small class="field-error" *ngIf="fieldError('stageId')">{{ fieldError('stageId') }}</small>
+        </div>
+
+        <div class="grid">
+          <label>
+            <span>{{ language.t('admin.startDateTime') }}</span>
+            <input type="datetime-local" formControlName="startDateTime">
+            <small class="field-error" *ngIf="fieldError('startDateTime')">{{ fieldError('startDateTime') }}</small>
+          </label>
+
+          <label>
+            <span>{{ language.t('admin.endDateTime') }}</span>
+            <input type="datetime-local" formControlName="endDateTime">
+            <small class="field-error" *ngIf="fieldError('endDateTime')">{{ fieldError('endDateTime') }}</small>
+          </label>
+
+          <label>
+            <span>{{ language.t('admin.price') }}</span>
+            <input type="number" formControlName="price">
+          </label>
+
+          <label>
+            <span>{{ language.t('admin.capacityLimit') }}</span>
+            <input type="number" formControlName="capacityLimit">
+            <small class="field-error" *ngIf="fieldError('capacityLimit')">{{ fieldError('capacityLimit') }}</small>
+          </label>
+        </div>
+
+        <label class="wide">
+          <span>{{ language.t('admin.notes') }}</span>
+          <input formControlName="notes">
+        </label>
+      </section>
+
+      <section class="form-card media-card">
+        <p class="section-kicker">{{ language.t('admin.media') }}</p>
+        <label>
+          <span>{{ language.t('admin.imageUrl') }}</span>
+          <input formControlName="imageUrl">
+        </label>
+        <div class="image-preview" *ngIf="form.controls.imageUrl.value">
+          <img [src]="form.controls.imageUrl.value" [alt]="form.controls.title.value || language.t('admin.imagePreview')">
+        </div>
+      </section>
+
+      <section class="form-card artist-card">
+        <p class="section-kicker">{{ language.t('admin.artists') }}</p>
+
+        <div class="artist-tools">
+          <label>
+            <span>{{ language.t('admin.artistSearch') }}</span>
+            <input
+              [value]="artistSearch()"
+              (input)="artistSearch.set($any($event.target).value)"
+              [placeholder]="language.t('admin.artistSearchPlaceholder')">
+          </label>
+        </div>
+
+        <div class="artist-scroll">
+          <label class="artist-option" *ngFor="let artist of filteredArtists()">
+            <input
+              type="checkbox"
+              [checked]="isArtistSelected(artist.id)"
+              (change)="toggleArtist(artist.id, $any($event.target).checked)">
+            <span>
+              <strong>{{ artist.name }}</strong>
+              <small>{{ artist.profession }} / {{ artist.countryCode }}</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="new-artist" [formGroup]="newArtistForm">
+          <p class="section-kicker">{{ language.t('admin.newArtist') }}</p>
+          <div class="grid">
+            <label>
+              <span>{{ language.t('admin.artistName') }}</span>
+              <input formControlName="name">
+            </label>
+            <label>
+              <span>{{ language.t('admin.artistProfession') }}</span>
+              <input formControlName="profession">
+            </label>
+            <label>
+              <span>{{ language.t('admin.artistCountryCode') }}</span>
+              <input formControlName="countryCode" maxlength="2">
+            </label>
+            <label>
+              <span>{{ language.t('admin.artistBio') }}</span>
+              <input formControlName="bio">
+            </label>
+          </div>
+          <button type="button" class="secondary" (click)="addNewArtist()">{{ language.t('admin.addArtist') }}</button>
+        </div>
+
+        <div class="pending-artists" *ngIf="newArtists().length">
+          <span class="pending-artist" *ngFor="let artist of newArtists(); let i = index">
+            {{ artist.name }} / {{ artist.profession }} / {{ artist.countryCode }}
+            <button type="button" (click)="removeNewArtist(i)" [attr.aria-label]="language.t('admin.removeArtist')">×</button>
+          </span>
+        </div>
+      </section>
+    </div>
+  </form>
+</main>

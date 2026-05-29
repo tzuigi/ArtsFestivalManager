@@ -1,0 +1,80 @@
+<main class="page">
+  <section class="admin-hero">
+    <div>
+      <p class="eyebrow">{{ language.t('admin.eyebrow') }}</p>
+      <h1>{{ language.t('admin.titleDashboard') }}</h1>
+      <p class="intro">{{ language.t('admin.dashboardIntro') }}</p>
+    </div>
+    <a class="primary-action" routerLink="/admin/events/new" [queryParams]="language.queryParams()">
+      {{ language.t('admin.newEvent') }}
+    </a>
+  </section>
+
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <p class="state" *ngIf="loading()">{{ language.t('common.loading') }}</p>
+
+  <section class="metrics" *ngIf="stats() as stats">
+    <article>
+      <strong>{{ stats.events }}</strong>
+      <span>{{ language.t('admin.events') }}</span>
+    </article>
+    <article>
+      <strong>{{ stats.venues }}</strong>
+      <span>{{ language.t('admin.venues') }}</span>
+    </article>
+    <article>
+      <strong>{{ stats.artists }}</strong>
+      <span>{{ language.t('admin.artists') }}</span>
+    </article>
+    <article>
+      <strong>{{ stats.sponsors }}</strong>
+      <span>{{ language.t('admin.sponsors') }}</span>
+    </article>
+  </section>
+
+  <section class="panel" *ngIf="!loading()">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">{{ language.t('admin.eventInventory') }}</p>
+        <h2>{{ language.t('admin.events') }}</h2>
+      </div>
+      <button type="button" class="secondary" (click)="load()">{{ language.t('admin.refresh') }}</button>
+    </div>
+
+    <article class="event-row" *ngFor="let event of events()">
+      <div class="event-title">
+        <strong>{{ event.title }}</strong>
+        <span>{{ sectionName(event) }} / {{ categoryName(event) }}</span>
+      </div>
+
+      <div class="event-meta">
+        <span>{{ event.requiresTicket ? language.t('admin.passRequired') : language.t('admin.freeAccess') }}</span>
+      </div>
+
+      <div class="event-stat">
+        <span>{{ language.t('admin.nextSlot') }}</span>
+        <strong>{{ scheduleLabel(event) }}</strong>
+      </div>
+
+      <div class="event-stat">
+        <span>{{ language.t('admin.occupancy') }}</span>
+        <strong>{{ occupancyLabel(event) }}</strong>
+      </div>
+
+      <div class="actions">
+        <a [routerLink]="['/admin/events', event.id, 'edit']" [queryParams]="language.queryParams()">
+          {{ language.t('admin.edit') }}
+        </a>
+        <button
+          type="button"
+          class="danger"
+          [disabled]="deletingId() === event.id"
+          (click)="deleteEvent(event.id)">
+          {{ deletingId() === event.id ? language.t('admin.deleting') : language.t('admin.delete') }}
+        </button>
+      </div>
+    </article>
+
+    <p class="state" *ngIf="events().length === 0">{{ language.t('admin.emptyEvents') }}</p>
+  </section>
+</main>

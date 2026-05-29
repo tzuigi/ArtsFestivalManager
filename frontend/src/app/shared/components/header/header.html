@@ -1,0 +1,57 @@
+<nav class="topbar">
+  <a class="brand" routerLink="/events" [queryParams]="language.queryParams()">
+    <span class="brand-mark">AF</span>
+    <span>
+      <strong>{{ language.t('brand.title') }}</strong>
+      <small *ngIf="language.t('brand.subtitle')">{{ language.t('brand.subtitle') }}</small>
+    </span>
+  </a>
+
+  <div class="nav-links">
+    <a routerLink="/events" [queryParams]="language.queryParams()" routerLinkActive="active">{{ language.t('nav.program') }}</a>
+    <a routerLink="/parteneri" [queryParams]="language.queryParams()" routerLinkActive="active">{{ language.t('nav.partners') }}</a>
+    <a routerLink="/my-account" [queryParams]="language.queryParams()" routerLinkActive="active" *ngIf="auth.isAuthenticated()">{{ language.t('nav.myAccess') }}</a>
+    <a routerLink="/admin" [queryParams]="language.queryParams()" routerLinkActive="active" *ngIf="auth.isInRole('Admin') || auth.isInRole('Organizer')">{{ language.t('nav.admin') }}</a>
+  </div>
+
+  <div class="account" *ngIf="auth.currentUser() as user; else anonymous">
+    <span class="user-name">{{ user.name }}</span>
+    <button type="button" (click)="logout()">{{ language.t('nav.logout') }}</button>
+  </div>
+
+  <ng-template #anonymous>
+    <div class="account">
+      <a routerLink="/login" [queryParams]="language.queryParams()">{{ language.t('nav.login') }}</a>
+    </div>
+  </ng-template>
+
+  <div class="right-controls">
+    <div class="language-switch" aria-label="Language">
+      <button type="button" [class.active]="language.current() === 'ro'" (click)="language.setLanguage('ro')">RO</button>
+      <button type="button" [class.active]="language.current() === 'en'" (click)="language.setLanguage('en')">EN</button>
+    </div>
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="toggleTheme()"
+      [attr.aria-label]="themeToggleTooltip()"
+      [attr.title]="themeToggleTooltip()">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" *ngIf="theme.current() === 'dark'; else moonIcon">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2"></path>
+        <path d="M12 20v2"></path>
+        <path d="m4.93 4.93 1.41 1.41"></path>
+        <path d="m17.66 17.66 1.41 1.41"></path>
+        <path d="M2 12h2"></path>
+        <path d="M20 12h2"></path>
+        <path d="m4.93 19.07 1.41-1.41"></path>
+        <path d="m17.66 6.34 1.41-1.41"></path>
+      </svg>
+      <ng-template #moonIcon>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </ng-template>
+    </button>
+  </div>
+</nav>

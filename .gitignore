@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+**/dist/
+**/node_modules/
+**/.angular/
+**/.vs/
+.npm-cache/
+.dotnet_cli_home/
+.env
+.env.*
+!.env.example
+logs/
+run-logs/
+**/*.user
+ArtsFestivalManager/DataProtectionKeys/
+DataProtectionKeys/

@@ -1,0 +1,90 @@
+<main class="page" *ngIf="event() as item">
+  <a routerLink="/events" [queryParams]="language.queryParams()" class="back">{{ language.t('detail.back') }}</a>
+
+  <section class="detail">
+    <div class="image-panel">
+      <img [src]="item.imageUrl" [alt]="language.eventTitle(item.title)" (error)="useFallbackImage($event)">
+    </div>
+    <div class="detail-copy">
+      <div class="meta">
+        <span>{{ language.eventSectionName(item) }}</span>
+        <span>{{ language.eventCategoryName(item) }}</span>
+        <span>{{ language.ageRating(item.ageRating) }}</span>
+        <span>{{ item.requiresTicket ? language.t('events.passRequired') : language.t('events.freeAccess') }}</span>
+      </div>
+      <h1>{{ language.eventTitle(item.title) }}</h1>
+      <p>{{ language.eventDescription(item.title, item.description) }}</p>
+      <dl>
+        <div><dt>{{ language.t('detail.duration') }}</dt><dd>{{ formatDuration(item.durationMinutes) }}</dd></div>
+        <div><dt>{{ language.t('detail.ageRating') }}</dt><dd>{{ language.ageRating(item.ageRating) }}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="detail-panels">
+    <article class="panel-card" *ngIf="item.artists.length">
+      <button type="button" class="panel-toggle" [attr.aria-expanded]="artistsExpanded()" (click)="toggleArtists()">
+        <span class="panel-label">{{ language.t('detail.artists') }}</span>
+        <span class="panel-caret" [class.expanded]="artistsExpanded()">^</span>
+      </button>
+      <div class="panel-body" *ngIf="artistsExpanded()">
+        <div class="artist-grid">
+          <article class="artist-card" *ngFor="let artist of item.artists">
+            <strong>{{ artistName(artist) }}</strong>
+            <span class="artist-flag" *ngIf="artistCountryCode(artist) as code">
+              (<img class="flag-icon" [src]="'/assets/flag-icons/flags/4x3/' + flagCountryCode(code) + '.svg'" [alt]="countryName(code)" [title]="countryName(code)">)
+            </span>
+          </article>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <button type="button" class="panel-toggle" [attr.aria-expanded]="scheduleExpanded()" (click)="toggleSchedule()">
+        <span class="panel-label">{{ language.t('detail.program') }}</span>
+        <span class="panel-caret" [class.expanded]="scheduleExpanded()">^</span>
+      </button>
+      <div class="panel-body" *ngIf="scheduleExpanded()">
+        <article class="schedule-row" *ngFor="let schedule of item.schedules">
+          <div class="schedule-main">
+            <strong>{{ formatDateTime(schedule.startDateTime) }}</strong>
+            <span>{{ schedule.venueName }} / {{ schedule.stageName }}</span>
+            <span *ngIf="spotsLabel(schedule.id)">{{ spotsLabel(schedule.id) }}</span>
+            <span class="schedule-state" *ngIf="accessMessage(schedule)">{{ accessMessage(schedule) }}</span>
+          </div>
+          <div class="schedule-actions">
+            <div class="qty" *ngIf="showQuantityPicker(schedule.id)">
+              <label>{{ language.t('detail.quantity') }}</label>
+              <select [ngModel]="quantityFor(schedule.id)" (ngModelChange)="updateQuantity(schedule.id, $event)">
+                <option [ngValue]="1">1</option>
+                <option [ngValue]="2">2</option>
+                <option [ngValue]="3">3</option>
+                <option [ngValue]="4">4</option>
+              </select>
+            </div>
+
+            <button type="button" (click)="reserve(schedule)" *ngIf="isReservable(schedule.id)">
+              {{ reserveCta(schedule.id) }}
+            </button>
+            <a class="action-link" *ngIf="showLoginAction(schedule.id)" [routerLink]="['/login']" [queryParams]="language.queryParams()">
+              {{ language.t('detail.loginToReserve') }}
+            </a>
+            <a class="action-link" *ngIf="showViewPassesAction(schedule.id)" [routerLink]="['/my-account/passes']" [queryParams]="passesQueryParams()">
+              {{ language.t('detail.viewPasses') }}
+            </a>
+            <button type="button" class="cancel-button" *ngIf="showCancelAction(schedule.id)" (click)="cancelReservation(schedule.id)">
+              {{ language.t('reservations.cancel') }}
+            </button>
+          </div>
+        </article>
+      </div>
+    </article>
+  </section>
+
+  <p class="message" *ngIf="message()">{{ message() }}</p>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+</main>
+
+<main class="page" *ngIf="error() && !event()">
+  <p class="error">{{ error() }}</p>
+</main>

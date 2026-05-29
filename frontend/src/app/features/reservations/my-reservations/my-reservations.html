@@ -1,0 +1,16 @@
+<section>
+  <h2>{{ language.t('reservations.title') }}</h2>
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <section class="list">
+    <article class="row" *ngFor="let reservation of reservations()">
+      <div>
+        <strong>{{ language.eventTitle(reservation.eventTitle) }}</strong>
+        <span>{{ reservation.venueName }} / {{ reservation.stageName }}</span>
+      </div>
+      <span>{{ formatDateTime(reservation.startDateTime) }}</span>
+      <span>{{ reservation.quantity }}</span>
+      <span>{{ statusLabel(reservation.status) }}</span>
+      <button type="button" (click)="cancel(reservation.id)" *ngIf="isConfirmed(reservation.status)">{{ language.t('reservations.cancel') }}</button>
+    </article>
+  </section>
+</section>

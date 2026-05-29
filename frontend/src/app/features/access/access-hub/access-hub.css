@@ -1,0 +1,96 @@
+.page {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 34px clamp(18px, 4vw, 54px) 64px;
+}
+
+.summary h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(40px, 7vw, 70px);
+  line-height: 0.95;
+}
+
+.summary-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.summary-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inner);
+  padding: 14px;
+  background: var(--surface);
+}
+
+.summary-card .label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.summary-card strong {
+  display: block;
+  margin-top: 6px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.tabs {
+  margin-top: 24px;
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inner);
+  overflow: hidden;
+}
+
+.tabs a {
+  min-width: 160px;
+  padding: 10px 14px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-right: 1px solid var(--line);
+}
+
+.tabs a:last-child {
+  border-right: 0;
+}
+
+.tabs a.active {
+  background: var(--oxide);
+  color: #fff4e0;
+}
+
+.content {
+  margin-top: 18px;
+}
+
+.error {
+  color: var(--oxide);
+}
+
+@media (max-width: 760px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tabs {
+    width: 100%;
+  }
+
+  .tabs a {
+    flex: 1;
+    min-width: 0;
+  }
+}

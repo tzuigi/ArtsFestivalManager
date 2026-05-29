@@ -1,0 +1,80 @@
+name: student-artsfestivalmanager
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: student-artsfestivalmanager-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-artsfestivalmanager}
+      POSTGRES_USER: ${POSTGRES_USER:-festival_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-festival_password}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-festival_user} -d ${POSTGRES_DB:-artsfestivalmanager}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - studlab_net
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./ArtsFestivalManager
+      dockerfile: Dockerfile
+    container_name: student-artsfestivalmanager-api
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=student-artsfestivalmanager-db;Port=5432;Database=${POSTGRES_DB:-artsfestivalmanager};Username=${POSTGRES_USER:-festival_user};Password=${POSTGRES_PASSWORD:-festival_password}
+      Jwt__Issuer: ArtsFestivalManager
+      Jwt__Audience: ArtsFestivalManagerClient
+      Jwt__Key: ${JWT_KEY:-ChangeThisDockerJwtKeyAtLeast32Bytes!!}
+      Jwt__ExpiresInMinutes: 240
+      Cors__AllowedOrigins__0: https://artsfestivalmanager.student-dev.ro
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8080"
+    networks:
+      - studlab_net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: student-artsfestivalmanager-frontend
+    depends_on:
+      - api
+    expose:
+      - "80"
+    networks:
+      - studlab_net
+    restart: unless-stopped
+
+  frontend-local:
+    profiles:
+      - local
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: student-artsfestivalmanager-frontend-local
+    depends_on:
+      - api
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    networks:
+      - studlab_net
+
+volumes:
+  db_data:
+
+networks:
+  studlab_net:
+    external: true
+    name: ${DOCKER_NETWORK:-studlab_net}
