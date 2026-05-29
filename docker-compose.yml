@@ -3,7 +3,7 @@ name: student-artsfestivalmanager
 services:
   db:
     image: postgres:16-alpine
-    container_name: student-artsfestivalmanager-db
+    container_name: student-tzuigi-db
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-artsfestivalmanager}
       POSTGRES_USER: ${POSTGRES_USER:-festival_user}
@@ -25,11 +25,11 @@ services:
     build:
       context: ./ArtsFestivalManager
       dockerfile: Dockerfile
-    container_name: student-artsfestivalmanager-api
+    container_name: student-tzuigi-api
     environment:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__DefaultConnection: Host=student-artsfestivalmanager-db;Port=5432;Database=${POSTGRES_DB:-artsfestivalmanager};Username=${POSTGRES_USER:-festival_user};Password=${POSTGRES_PASSWORD:-festival_password}
+      ConnectionStrings__DefaultConnection: Host=student-tzuigi-db;Port=5432;Database=${POSTGRES_DB:-artsfestivalmanager};Username=${POSTGRES_USER:-festival_user};Password=${POSTGRES_PASSWORD:-festival_password}
       Jwt__Issuer: ArtsFestivalManager
       Jwt__Audience: ArtsFestivalManagerClient
       Jwt__Key: ${JWT_KEY:-ChangeThisDockerJwtKeyAtLeast32Bytes!!}
@@ -48,7 +48,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: student-artsfestivalmanager-frontend
+    container_name: student-tzuigi-frontend
     depends_on:
       - api
     expose:
@@ -63,7 +63,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: student-artsfestivalmanager-frontend-local
+    container_name: student-tzuigi-frontend-local
     depends_on:
       - api
     ports:
